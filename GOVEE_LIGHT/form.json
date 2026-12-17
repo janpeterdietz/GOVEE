@@ -1,28 +1,40 @@
 {
-    "elements": [   {
-        "type": "CheckBox",
-        "name": "Active",
-        "caption": "Active"
+  "elements": [
+    {
+      "type": "CheckBox",
+      "name": "Active",
+      "caption": "Active"
     },
     {
-        "type": "NumberSpinner",
-        "name": "Interval",
-        "caption": "Interval",
-        "suffix": "seconds"
+      "type": "NumberSpinner",
+      "name": "Interval",
+      "caption": "Interval",
+      "suffix": "seconds",
+      "minimum": 1
     },
-    {   "type": "ValidationTextBox", 
-        "name": "DeviceID", 
-        "enabled" : false,
-        "caption": "Device Identifier"
+    {
+      "type": "ValidationTextBox",
+      "name": "DeviceID",
+      "caption": "Device Identifier",
+      "enabled": false
     },
-    {   "type": "ValidationTextBox", 
-        "name": "IPAddress", 
-        "caption": "IP address"
+    {
+      "type": "ValidationTextBox",
+      "name": "IPAddress",
+      "caption": "IP address"
     }
-    ],
-    "actions": [],
-    "status": [
-        { "code": 102, "icon": "active", "caption": "Active" },
-        { "code": 104, "icon": "inactive", "caption": "Inactive" }
-    ]
+  ],
+  "actions": [],
+  "status": [
+    {
+      "code": 102,
+      "icon": "active",
+      "caption": "Active"
+    },
+    {
+      "code": 104,
+      "icon": "inactive",
+      "caption": "Inactive"
+    }
+  ]
 }

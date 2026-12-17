@@ -1,16 +1,16 @@
 {
-    "translations": {
-        "de": {
-            "Active": "Aktiv",
-            "Interval": "Interval",
-            "State": "Status",
-            "Intensity": "Intensität",
-            "Brightness": "Helligkeit",
-            "Reachable": "Erreichbarkeit",
-            "Color": "Farbe",
-            "Color Temperature": "Farbtemperatur",
-            "seconds": "Sekunden",
-            "IP address": "IP Adresse"
-        }
+  "translations": {
+    "de": {
+      "Active": "Aktiv",
+      "Interval": "Intervall",
+      "State": "Status",
+      "Intensity": "Intensität",
+      "Brightness": "Helligkeit",
+      "Reachable": "Erreichbarkeit",
+      "Color": "Farbe",
+      "Color Temperature": "Farbtemperatur",
+      "seconds": "Sekunden",
+      "IP address": "IP-Adresse"
     }
+  }
 }

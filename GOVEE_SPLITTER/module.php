@@ -1,95 +1,96 @@
 <?php
 
 declare(strict_types=1);
-	class GOVEESplitter extends IPSModule
-	{
-		public function Create()
-		{
-			//Never delete this line!
-			parent::Create();
 
-			//$this->ConnectParent('{82347F20-F541-41E1-AC5B-A636FD3AE2D8}'); // UBD Port
-			$this->ConnectParent('{82347F20-F541-41E1-AC5B-A636FD3AE2D8}'); // UBD Prot
-			//$this->ForceParent('{BAB408E0-0A0F-48C3-B14E-9FB2FA81F66A}'); // Mulicast Port anfordern
-		}
+class GOVEESplitter extends IPSModule
+{
+    private const UDP_SOCKET_MODULE_ID = '{82347F20-F541-41E1-AC5B-A636FD3AE2D8}';
+    private const PARENT_DATA_ID = '{8E4D9B23-E0F2-1E05-41D8-C21EA53B8706}';
+    private const CHILD_DATA_ID = '{D8E76447-9EC7-BCE8-8DE2-473BB8EC6379}';
 
-		public function GetCompatibleParents(): string
-		{
-			return json_encode([
-				'type' => 'connect',
-				'moduleIDs' => [
-				'{82347F20-F541-41E1-AC5B-A636FD3AE2D8}'
-				]
-			]);
-		}
- 
-		public function Destroy()
-		{
-			//Never delete this line!
-			parent::Destroy();
-		}
+    public function Create()
+    {
+        // Never delete this line!
+        parent::Create();
 
-		public function ApplyChanges()
-		{
-			//Never delete this line!
-			parent::ApplyChanges();
-			$config = json_decode( $this->GetConfigurationForParent(), true); // UDP Port konfigurieren
-			$this->SetSummary('UDP Config: ' . $config['BindIP'] .":". $config['BindPort']);
-			$this->SetStatus(102);
-			
-		}
+        $this->ConnectParent(self::UDP_SOCKET_MODULE_ID);
+    }
 
-		public function GetConfigurationForParent()
-        {
-			$settings = [
-                'BindPort'           => 4002,
-				'BindIP'           => '0.0.0.0',
-                'EnableBroadcast'    => true,
-                'EnableReuseAddress' => true,
-                'Host'               => '',
-                'Port'               => 4001,
-				"Open"				=> true
-            ];
+    public function GetCompatibleParents(): string
+    {
+        return json_encode([
+            'type'      => 'connect',
+            'moduleIDs' => [
+                self::UDP_SOCKET_MODULE_ID,
+            ],
+        ]);
+    }
 
-            return json_encode($settings, JSON_UNESCAPED_SLASHES);
+    public function Destroy()
+    {
+        // Never delete this line!
+        parent::Destroy();
+    }
+
+    public function ApplyChanges()
+    {
+        // Never delete this line!
+        parent::ApplyChanges();
+
+        $config = json_decode($this->GetConfigurationForParent(), true);
+        if (is_array($config) && isset($config['BindIP'], $config['BindPort'])) {
+            $this->SetSummary('UDP Config: ' . $config['BindIP'] . ':' . $config['BindPort']);
         }
-	
-	
-		public function ForwardData($JSONString)
-		{
-			$data = json_decode($JSONString);
-			//IPS_LogMessage('Splitter FRWD', utf8_decode($data->Buffer . ' - ' . $data->ClientIP . ' - ' . $data->ClientPort));
 
-			$this->SendDataToParent(json_encode([
-		
-				'DataID' => '{8E4D9B23-E0F2-1E05-41D8-C21EA53B8706}', // UDP
-				'Buffer' => $data->Buffer, 
-				
-				'ClientIP' => $data->ClientIP,
-            	'ClientPort' => $data->ClientPort,
+        $this->SetStatus(102);
+    }
 
-				'EnableBroadcast' => true,
-				'Broadcast' => $data->Broadcast
-	
-				]));
+    public function GetConfigurationForParent()
+    {
+        $settings = [
+            'BindPort'           => 4002,
+            'BindIP'             => '0.0.0.0',
+            'EnableBroadcast'    => true,
+            'EnableReuseAddress' => true,
+            'Host'               => '',
+            'Port'               => 4001,
+            'Open'               => true,
+        ];
 
-			return 'String data for device instance!';
-		}
+        return json_encode($settings, JSON_UNESCAPED_SLASHES);
+    }
 
-		public function ReceiveData($JSONString)
-		{
-		
-			$data = json_decode($JSONString);
-			//IPS_LogMessage('Splitter RECV', $data->Buffer . ' - ' . $data->ClientIP . ' - ' . $data->ClientPort);
+    public function ForwardData($JSONString)
+    {
+        $data = json_decode($JSONString);
+        if (!is_object($data)) {
+            return 'String data for device instance!';
+        }
 
-			$this->SendDataToChildren(json_encode(
-					[
-						'DataID' => '{D8E76447-9EC7-BCE8-8DE2-473BB8EC6379}', 
-						'Buffer' => $data->Buffer, 
-						'ClientIP' => $data->ClientIP, 
-						'ClientPort' => $data->ClientPort
-					]
-				));
-		}
-	
-	}
+        $this->SendDataToParent(json_encode([
+            'DataID'          => self::PARENT_DATA_ID,
+            'Buffer'          => $data->Buffer ?? '',
+            'ClientIP'        => $data->ClientIP ?? '',
+            'ClientPort'      => $data->ClientPort ?? 4003,
+            'EnableBroadcast' => true,
+            'Broadcast'       => $data->Broadcast ?? false,
+        ]));
+
+        return 'String data for device instance!';
+    }
+
+    public function ReceiveData($JSONString)
+    {
+        $data = json_decode($JSONString);
+        if (!is_object($data)) {
+            return;
+        }
+
+        $this->SendDataToChildren(json_encode([
+            'DataID'     => self::CHILD_DATA_ID,
+            'Buffer'     => $data->Buffer ?? '',
+            'ClientIP'   => $data->ClientIP ?? '',
+            'ClientPort' => $data->ClientPort ?? 0,
+        ]));
+    }
+}
